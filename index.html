@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>LearnUp</title>
+
+<style>
+body {
+background-color: #101827;
+color: white;
+font-family: Arial, sans-serif;
+text-align: center;
+padding: 50px;
+}
+
+h1 {
+color: #70e2ae;
+font-size: 48px;
+}
+
+button {
+background-color: #243044;
+color: white;
+padding: 15px 30px;
+border: none;
+border-radius: 12px;
+font-size: 18px;
+margin: 10px;
+cursor: pointer;
+}
+
+button:hover {
+background-color: #397b65;
+}
+body {
+background: linear-gradient(135deg, #101827, #1e3a50);
+min-height: 100vh;
+margin: 0;
+padding: 40px 20px;
+box-sizing: border-box;
+}
+
+h2 {
+background-color: #1e293b;
+padding: 30px;
+border-radius: 20px;
+max-width: 550px;
+margin: 30px auto;
+}
+
+button {
+display: block;
+width: 90%;
+max-width: 450px;
+margin: 15px auto;
+padding: 20px;
+border: 1px solid #475569;
+transition: 0.2s;
+}
+
+button:hover {
+transform: scale(1.03);
+}
+
+#result {
+color: #70e2ae;
+font-size: 20px;
+font-weight: bold;
+margin-top: 30px;
+}
+#progress-container {
+width: 80%;
+max-width: 500px;
+height: 12px;
+background-color: #243044;
+border-radius: 20px;
+margin: 25px auto;
+overflow: hidden;
+}
+
+#progress-bar {
+width: 0%;
+height: 100%;
+background-color: #70e2ae;
+border-radius: 20px;
+transition: width 0.4s ease;
+}
+</style>
+</head>
+
+<body>
+
+    <h1>LearnUp</h1>
+
+    <p>Deine persönliche Englisch-Lern-App</p>
+<div id="menu">
+<h2>Wähle dein Level</h2>
+
+<button id="easy">🌱 Anfänger</button>
+
+<button id="medium">📚 Fortgeschrittene</button>
+
+<button id="hard">🏆 Profi</button>
+</div>
+<div id="quiz" style="display: none;">
+<div id="progress-container">
+<div id="progress-bar"></div>
+</div>
+    <h2>Was heißt „Erfahrung“ auf Englisch?</h2>
+
+    <button>Experience</button>
+
+    <button>Knowledge</button>
+
+    <button>Success</button>
+<p id="result"></p>
+</div>
+<script>
+let questions = [
+["Erfahrung", "Experience", "Knowledge", "Success", 0],
+["Zuverlässig", "Careful", "Reliable", "Friendly", 1],
+["Entwicklung", "Education", "Decision", "Development", 2],
+["Herausforderung", "Challenge", "Chance", "Change", 0],
+["Verbessern", "Imagine", "Improve", "Include", 1],
+["Bewerbung", "Application", "Appointment", "Agreement", 0],
+["Fähigkeit", "Activity", "Advice", "Ability", 2],
+["Zukunft", "Feature", "Future", "Failure", 1],
+["Verantwortung", "Relationship", "Research", "Responsibility", 2],
+["Erfolg", "Support", "Success", "Service", 1]
+];
+const mediumQuestions = [...questions];
+const easyQuestions = [
+["Haus", "House", "Car", "School", 0],
+["Hund", "Cat", "Dog", "Bird", 1],
+["Wasser", "Milk", "Juice", "Water", 2],
+["Buch", "Book", "Table", "Chair", 0],
+["Apfel", "Banana", "Apple", "Orange", 1],
+["Sonne", "Moon", "Star", "Sun", 2],
+["Freund", "Friend", "Father", "Brother", 0],
+["Essen", "Drink", "Food", "Sleep", 1],
+["Geld", "Time", "Work", "Money", 2],
+["Liebe", "Love", "Life", "Hope", 0]
+];
+const hardQuestions = [
+["Voraussetzung", "Requirement", "Reward", "Request", 0],
+["Entschlossenheit", "Disagreement", "Determination", "Disappointment", 1],
+["Bewusstsein", "Confidence", "Convenience", "Awareness", 2],
+["Nachhaltigkeit", "Sustainability", "Sensitivity", "Security", 0],
+["Unvermeidlich", "Unbelievable", "Inevitable", "Invisible", 1],
+["Überzeugung", "Confusion", "Connection", "Conviction", 2],
+["Verhandeln", "Negotiate", "Navigate", "Notice", 0],
+["Zuverlässigkeit", "Flexibility", "Reliability", "Possibility", 1],
+["Widerstandsfähigkeit", "Resistance", "Recognition", "Resilience", 2],
+["Errungenschaft", "Achievement", "Adjustment", "Agreement", 0]
+];
+let current = 0;
+let score = 0;
+
+const buttons = document.querySelectorAll("#quiz button");
+const result = document.getElementById("result");
+
+function showQuestion() {
+const q = questions[current];
+
+document.querySelector("#quiz h2").textContent =
+"Was heißt „" + q[0] + "“ auf Englisch?";
+
+buttons.forEach((button, i) => {
+button.textContent = q[i + 1];
+button.disabled = false;
+button.style.backgroundColor = "";
+});
+
+result.textContent = "Frage " + (current + 1) +
+" von 10 | Punkte: " + score;
+}
+
+buttons.forEach((button, i) => {
+button.onclick = function() {
+buttons.forEach(b => b.disabled = true);
+
+if (i === questions[current][4]) {
+score++;
+result.textContent = "Richtig! 🎉";
+button.style.backgroundColor = "green";
+} else {
+result.textContent = "Leider falsch!";
+button.style.backgroundColor = "red";
+}
+
+setTimeout(() => {
+current++;
+document.getElementById("progress-bar").style.width =
+(current / questions.length * 100) + "%";
+
+if (current < questions.length) {
+showQuestion();
+} else {
+document.querySelector("#quiz h2").textContent =
+"Training abgeschlossen!";
+
+result.textContent = score + " von 10 Punkten";
+
+buttons.forEach(b => b.style.display = "none");
+
+const restart = document.createElement("button");
+restart.textContent = "Erneut spielen";
+restart.onclick = () => location.reload();
+document.body.appendChild(restart);
+}
+}, 1500);
+};
+});
+
+function startQuiz() {
+document.getElementById("menu").style.display = "none";
+document.getElementById("quiz").style.display = "block";
+showQuestion();
+}
+
+document.getElementById("easy").onclick = () => {
+questions = easyQuestions;
+startQuiz();
+};
+
+document.getElementById("medium").onclick = () => {
+questions = mediumQuestions;
+startQuiz();
+};
+
+document.getElementById("hard").onclick = () => {
+questions = hardQuestions;
+startQuiz();
+};
+
+</script>
+</body>
+
+</html>
+
